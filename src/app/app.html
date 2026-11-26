@@ -1,0 +1,321 @@
+<main class="page">
+  <header class="hero">
+    <div class="logo" aria-hidden="true">🔊</div>
+    <h1>Sticker con audio</h1>
+    <p>Elige una imagen, GIF o video, súmale un audio y compártelo en WhatsApp.</p>
+  </header>
+
+  <!-- 1. Visual -->
+  <section class="card">
+    <h2><span class="step">1</span> Imagen, GIF o video</h2>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" [class.active]="tab() === 'upload'" [attr.aria-selected]="tab() === 'upload'" (click)="tab.set('upload')">
+        Subir archivo
+      </button>
+      <button role="tab" [class.active]="tab() === 'giphy'" [attr.aria-selected]="tab() === 'giphy'" (click)="openGiphyTab()">
+        Buscar en GIPHY
+      </button>
+    </div>
+
+    @if (tab() === 'upload') {
+      <label class="drop" (dragover)="allowDrop($event)" (drop)="onDrop($event, 'visual')">
+        <input type="file" accept="image/*,video/*" (change)="onVisualInput($event)" />
+        <strong>{{ loadingVisual() ? 'Leyendo…' : 'Toca para elegir o arrastra aquí' }}</strong>
+        <span>PNG, JPG, WebP, GIF, MP4, WebM · máx. {{ fmtBytes(cfg.maxVisualBytes) }}</span>
+      </label>
+    } @else {
+      @if (!giphyOn) {
+        <p class="hint">
+          Para buscar en GIPHY agrega tu API key en <code>src/app/config.ts</code>
+          (gratis en <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">developers.giphy.com</a>).
+        </p>
+      } @else {
+        <form class="search" (submit)="$event.preventDefault(); searchGiphy()">
+          <input
+            type="search"
+            placeholder="Buscar GIFs…"
+            [value]="gQuery()"
+            (input)="gQuery.set($any($event.target).value)"
+            aria-label="Buscar en GIPHY"
+          />
+          <button type="submit" class="btn small">Buscar</button>
+        </form>
+        <div class="chips">
+          <button [class.active]="gKind() === 'gifs'" (click)="setGiphyKind('gifs')">GIFs</button>
+          <button [class.active]="gKind() === 'stickers'" (click)="setGiphyKind('stickers')">Stickers (transparentes)</button>
+        </div>
+        @if (gError()) {
+          <p class="error">{{ gError() }}</p>
+        }
+        <div class="grid">
+          @for (g of gItems(); track g.id) {
+            <button class="gif" [class.loading]="gPicking() === g.id" (click)="pickGiphy(g)" [title]="g.title" [disabled]="!!gPicking()">
+              <img [src]="g.preview" [alt]="g.title" loading="lazy" />
+            </button>
+          } @empty {
+            @if (!gLoading()) {
+              <p class="hint">Sin resultados.</p>
+            }
+          }
+        </div>
+        @if (gLoading()) {
+          <p class="hint">Cargando…</p>
+        } @else if (gItems().length && gItems().length < gTotal()) {
+          <button class="btn ghost small" (click)="searchGiphy(true)">Cargar más</button>
+        }
+        <p class="powered">Powered by GIPHY</p>
+      }
+    }
+
+    @if (visualError()) {
+      <p class="error">{{ visualError() }}</p>
+    }
+
+    @if (visual(); as v) {
+      <div class="preview">
+        <div class="stage" [class.cover]="fit() === 'cover'">
+          @if (v.info.kind === 'video') {
+            <video #previewVideo [src]="v.url" muted playsinline preload="auto"></video>
+          } @else {
+            <img [src]="v.url" alt="Vista previa" />
+          }
+        </div>
+        <div class="meta">
+          <span class="file">{{ v.file.name }}</span>
+          <span>
+            {{ v.info.kind === 'video' ? 'Video' : v.info.kind === 'animated' ? 'Animación' : 'Imagen fija' }}
+            · {{ v.info.width }}×{{ v.info.height }}
+            @if (v.info.duration) {
+              · {{ fmtSec(v.info.duration) }}
+            }
+            · {{ fmtBytes(v.file.size) }}
+          </span>
+          <button class="link" (click)="clearVisual()">Quitar</button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- 2. Audio -->
+  <section class="card">
+    <h2><span class="step">2</span> Audio</h2>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" [class.active]="audioTab() === 'upload'" [attr.aria-selected]="audioTab() === 'upload'" (click)="audioTab.set('upload')">
+        Subir audio
+      </button>
+      <button role="tab" [class.active]="audioTab() === 'music'" [attr.aria-selected]="audioTab() === 'music'" (click)="audioTab.set('music')">
+        Buscar canción
+      </button>
+    </div>
+
+    @if (audioTab() === 'upload') {
+      <label class="drop" (dragover)="allowDrop($event)" (drop)="onDrop($event, 'audio')">
+        <input type="file" accept="audio/*,video/*" (change)="onAudioInput($event)" />
+        <strong>{{ loadingAudio() ? 'Leyendo…' : 'Elige un audio' }}</strong>
+        <span>MP3, OGG, M4A, WAV o un video con sonido · máx. {{ fmtBytes(cfg.maxAudioBytes) }}</span>
+      </label>
+    } @else {
+      <form class="search" (submit)="$event.preventDefault(); searchMusic()">
+        <input
+          type="search"
+          placeholder="Canción o artista…"
+          [value]="mQuery()"
+          (input)="mQuery.set($any($event.target).value)"
+          aria-label="Buscar canción"
+        />
+        <button type="submit" class="btn small" [disabled]="mLoading()">{{ mLoading() ? '…' : 'Buscar' }}</button>
+      </form>
+      @if (mError()) {
+        <p class="error">{{ mError() }}</p>
+      }
+      @if (mResults().length) {
+        <ul class="songs">
+          @for (s of mResults(); track s.id) {
+            <li [class.current]="audio()?.song?.id === s.id">
+              <button class="cover" (click)="toggleSongPreview(s)" [attr.aria-label]="(mListening() === s.id ? 'Pausar ' : 'Escuchar ') + s.title">
+                <img [src]="s.artwork" alt="" loading="lazy" />
+                <span>{{ mListening() === s.id ? '❚❚' : '▶' }}</span>
+              </button>
+              <div class="song-info">
+                <strong>{{ s.title }}</strong>
+                <span>{{ s.artist }}</span>
+              </div>
+              <button class="btn small" (click)="useSong(s)" [disabled]="mPicking() !== null">
+                {{ mPicking() === s.id ? '…' : audio()?.song?.id === s.id ? 'Elegida' : 'Usar' }}
+              </button>
+            </li>
+          }
+        </ul>
+      } @else if (mSearched() && !mLoading()) {
+        <p class="hint">Sin resultados.</p>
+      }
+      <p class="fine left">
+        Vistas previas de 30 s de Apple Music. Elige solo un fragmento corto y úsalo para chats personales:
+        que sea corto no elimina los derechos de autor de la canción.
+      </p>
+    }
+    @if (videoHasAudio() && !audio()?.fromVideo) {
+      <button class="btn ghost small" (click)="useVideoAudio()">Usar el audio del video</button>
+    }
+    @if (audioError()) {
+      <p class="error">{{ audioError() }}</p>
+    }
+    @if (audio(); as a) {
+      <div class="meta row">
+        <span class="file">🎵 {{ a.name }} · {{ fmtSec(a.buffer.duration) }}</span>
+        <button class="link" (click)="clearAudio()">Quitar</button>
+      </div>
+      @if (a.song?.url) {
+        <a class="apple" [href]="a.song!.url" target="_blank" rel="noopener">Escuchar completa en Apple Music ↗</a>
+      }
+    }
+  </section>
+
+  <!-- 3. Ajustes -->
+  @if (visual() && audio()) {
+    <section class="card">
+      <h2><span class="step">3</span> Ajustes</h2>
+
+      <div class="range">
+        <span>Fragmento {{ audio()!.fromVideo ? 'del video y su audio' : 'del audio' }}</span>
+        <app-waveform
+          [buffer]="audio()!.buffer"
+          [start]="effectiveAudioStart()"
+          [duration]="duration()"
+          [playhead]="playhead()"
+          (startChange)="setFragmentStart($event)"
+          (commit)="onFragmentCommit()"
+        />
+      </div>
+      @if (visual()!.info.kind === 'video' && !audio()!.fromVideo) {
+        <label class="range">
+          <span>Inicio del video <b>{{ fmtSec(videoStart()) }}</b></span>
+          <input type="range" min="0" [max]="maxVideoStart()" step="0.1" [value]="videoStart()" (input)="videoStart.set(num($event))" />
+        </label>
+      }
+      <label class="range">
+        <span>Duración <b>{{ fmtSec(duration()) }}</b>&nbsp;<small>(máx. {{ cfg.maxSeconds }} s)</small></span>
+        <input type="range" min="0.3" [max]="maxDuration()" step="0.1" [value]="duration()" (input)="setDuration(num($event))" />
+      </label>
+
+      <div class="options">
+        <div class="chips" role="radiogroup" aria-label="Encuadre">
+          <button [class.active]="fit() === 'contain'" (click)="fit.set('contain')">Encajar</button>
+          <button [class.active]="fit() === 'cover'" (click)="fit.set('cover')">Recortar</button>
+        </div>
+        @if (visual()!.info.kind !== 'image') {
+          <label class="check">
+            <input type="checkbox" [checked]="repeat()" (change)="repeat.set($any($event.target).checked)" />
+            Repetir la animación hasta que acabe el audio
+          </label>
+        }
+      </div>
+
+      <button class="btn ghost" (click)="togglePlay()">{{ playing() ? '■ Detener' : '▶ Escuchar tramo' }}</button>
+    </section>
+  }
+
+  <!-- 4. Generar -->
+  <section class="card actions">
+    <button class="btn primary big" [disabled]="!canGenerate()" (click)="generate()">
+      {{ busy() ? 'Generando…' : 'Generar sticker' }}
+    </button>
+    @if (!visual() || !audio()) {
+      <p class="hint center">Elige una imagen y un audio para continuar.</p>
+    }
+    <p class="fine">
+      Al generar aceptas los <a href="#terminos" (click)="$event.preventDefault(); legal().open('terminos')">Términos de uso</a>
+      y confirmas que tienes derecho a usar estos archivos.
+    </p>
+    @if (busy()) {
+      <div class="progress" role="progressbar" [attr.aria-valuenow]="progress() * 100" aria-valuemin="0" aria-valuemax="100">
+        <div [style.width.%]="progress() * 100"></div>
+      </div>
+      <p class="hint center">{{ progressLabel() }}</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    @if (result(); as r) {
+      <div class="result">
+        <img #resultImg class="sticker" [src]="r.webpUrl" alt="Sticker generado" />
+        <audio #resultAudio [src]="r.oggUrl" preload="auto"></audio>
+        <button class="btn ghost small" (click)="playResult(resultImg, resultAudio)">▶ Probar</button>
+        <p class="hint center">
+          Sticker {{ fmtBytes(r.webp.size) }} · audio {{ fmtBytes(r.ogg.size) }} · {{ fmtSec(r.duration) }}
+        </p>
+
+        <div class="wa-video">
+          <h3>Sticker con sonido en WhatsApp</h3>
+          <p class="hint">
+            WhatsApp solo une imagen y sonido cuando el sticker se crea dentro de la app. Este video ya trae tu fragmento:
+          </p>
+          <ol class="steps">
+            <li>Guarda el video en tu celular.</li>
+            <li>En un chat abre <b>Stickers</b> → <b>Crear sticker</b> y elige el video.</li>
+            <li>En el editor toca el botón de <b>audio</b> y deja <b>el audio del video</b>.</li>
+            <li>Envíalo. Quien lo reciba toca el ícono 🔊 para escucharlo.</li>
+          </ol>
+
+          <div class="chips" role="radiogroup" aria-label="Fondo del video">
+            <span class="hint">Fondo:</span>
+            <button [class.active]="videoBg() === '#ffffff'" (click)="setVideoBg('#ffffff')">Blanco</button>
+            <button [class.active]="videoBg() === '#000000'" (click)="setVideoBg('#000000')">Negro</button>
+            <button [class.active]="videoBg() === '#00ff00'" (click)="setVideoBg('#00ff00')">Verde</button>
+          </div>
+
+          @if (videoBusy()) {
+            <div class="progress" role="progressbar" [attr.aria-valuenow]="videoProgress() * 100" aria-valuemin="0" aria-valuemax="100">
+              <div [style.width.%]="videoProgress() * 100"></div>
+            </div>
+            <p class="hint center">Creando video…</p>
+          }
+          @if (videoError()) {
+            <p class="error">{{ videoError() }}</p>
+          }
+          @if (stickerVideo(); as v) {
+            <video class="video-preview" [src]="v.url" controls playsinline loop></video>
+            <p class="hint center">{{ v.file.type === 'video/mp4' ? 'MP4' : 'WebM' }} · {{ fmtBytes(v.file.size) }} · 512×512</p>
+            @if (canShareVideo()) {
+              <button class="btn whatsapp big" (click)="shareVideo()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="waIcon" /></svg>
+                Compartir / guardar video
+              </button>
+              <button class="btn ghost small" (click)="downloadVideo()">⬇ Descargar video</button>
+            } @else {
+              <button class="btn whatsapp big" (click)="downloadVideo()">⬇ Descargar video</button>
+              <p class="fine">Pásalo a tu celular (o abre esta página desde el celular) para crear el sticker en WhatsApp.</p>
+            }
+          }
+          <p class="fine">
+            Los stickers con sonido están llegando de a poco (beta de Android e iOS, noviembre de 2026). Si no ves el botón de
+            audio en el editor, tu cuenta aún no tiene la función.
+          </p>
+        </div>
+
+        <details class="more">
+          <summary>Otras opciones: sticker y audio por separado</summary>
+          <div class="row gap">
+            <button class="btn ghost small" (click)="share('both')">Compartir ambos</button>
+            <button class="btn ghost small" (click)="share('sticker')">Solo sticker</button>
+            <button class="btn ghost small" (click)="share('audio')">Solo audio</button>
+            <button class="btn ghost small" (click)="download('sticker')">⬇ .webp</button>
+            <button class="btn ghost small" (click)="download('audio')">⬇ .ogg</button>
+          </div>
+          @if (notice()) {
+            <p class="notice">{{ notice() }}</p>
+          }
+          <p class="fine">
+            El .webp lleva en sus metadatos la huella del audio (<code>sound-sha256</code>), pero al compartirlos desde el
+            navegador WhatsApp los recibe como un sticker normal y un audio aparte.
+          </p>
+        </details>
+      </div>
+    }
+  </section>
+
+  <app-legal />
+</main>

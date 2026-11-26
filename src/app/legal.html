@@ -1,0 +1,215 @@
+<footer class="footer">
+  <nav aria-label="Información legal">
+    <a href="#terminos" (click)="$event.preventDefault(); open('terminos')">Términos de uso</a>
+    <a href="#privacidad" (click)="$event.preventDefault(); open('privacidad')">Privacidad</a>
+    <a href="#derechos" (click)="$event.preventDefault(); open('derechos')">Derechos de autor</a>
+  </nav>
+  <p>
+    Herramienta independiente. No está afiliada ni respaldada por WhatsApp, Meta, GIPHY ni Apple.
+    WhatsApp es una marca de WhatsApp LLC.
+  </p>
+  <p>© {{ year }} {{ cfg.legal.owner || 'Sticker con audio' }}</p>
+</footer>
+
+<!-- Términos de uso -->
+<dialog #terminos class="legal" aria-labelledby="t-title" (close)="onClose()" (click)="backdrop($event)">
+  <article>
+    <header>
+      <h2 id="t-title">Términos de uso</h2>
+      <button class="close" aria-label="Cerrar" (click)="terminos.close()">✕</button>
+    </header>
+    <p class="updated">Última actualización: {{ cfg.legal.updated }}</p>
+
+    <h3>1. Aceptación</h3>
+    <p>
+      Al usar esta herramienta aceptas estos términos. Si no estás de acuerdo, no la uses. El servicio lo ofrece
+      {{ owner }} de forma gratuita y tal como está.
+    </p>
+
+    <h3>2. Qué hace la herramienta</h3>
+    <p>
+      Convierte, dentro de tu propio navegador, una imagen, GIF o video y un audio en un sticker WebP y un archivo de
+      audio compatibles con WhatsApp. Los archivos que subes no se envían a nuestros servidores.
+    </p>
+
+    <h3>3. Uso permitido</h3>
+    <p>Puedes usarla solo con fines lícitos. Te comprometes a <strong>no</strong> crear ni compartir contenido que:</p>
+    <ul>
+      <li>infrinja derechos de autor, marcas, imagen o voz de terceros sin autorización;</li>
+      <li>sea ilegal, difamatorio, discriminatorio, de odio, acoso o amenazas;</li>
+      <li>involucre a menores de edad de forma sexual o dañina, o difunda imágenes íntimas sin consentimiento;</li>
+      <li>suplante a otras personas o se use para engañar, estafar o hacer spam;</li>
+      <li>incumpla los términos de WhatsApp, GIPHY, Apple u otros servicios que uses junto con la herramienta.</li>
+    </ul>
+
+    <h3>4. Tu contenido y tu responsabilidad</h3>
+    <p>
+      Tú eres el único responsable de los archivos que usas y de los stickers que creas y compartes. Al usar un archivo
+      declaras que es tuyo, que tienes permiso de su titular o que su uso está amparado por la ley. No revisamos ni
+      almacenamos tu contenido.
+    </p>
+
+    <h3>5. Contenido de terceros</h3>
+    <p>
+      La búsqueda de GIFs usa GIPHY y la de canciones usa la API pública de iTunes (vistas previas de 30 s de Apple
+      Music). Ese contenido pertenece a sus titulares y está sujeto a sus propios términos:
+      <a href="https://giphy.com/terms" target="_blank" rel="noopener">términos de GIPHY</a>
+      y
+      <a href="https://www.apple.com/legal/internet-services/itunes/" target="_blank" rel="noopener">términos de Apple</a>.
+      Que esté disponible en la herramienta no significa que tengas licencia para reutilizarlo. Revisa
+      <a href="#derechos" (click)="$event.preventDefault(); open('derechos')">Derechos de autor</a>.
+    </p>
+
+    <h3>6. Marcas</h3>
+    <p>
+      WhatsApp, GIPHY, Apple Music e iTunes son marcas de sus respectivos dueños. Las mencionamos solo para describir la
+      compatibilidad. Esta herramienta no está afiliada, patrocinada ni aprobada por ellos.
+    </p>
+
+    <h3>7. Sin garantías</h3>
+    <p>
+      La herramienta se ofrece "tal cual" y "según disponibilidad". No garantizamos que funcione sin errores, en todos
+      los navegadores ni que WhatsApp acepte o reproduzca los stickers, ya que puede cambiar su formato en cualquier
+      momento.
+    </p>
+
+    <h3>8. Limitación de responsabilidad</h3>
+    <p>
+      En la medida que lo permita la ley, {{ owner }} no será responsable de daños directos o indirectos derivados del
+      uso de la herramienta ni del contenido que crees o compartas con ella.
+    </p>
+
+    <h3>9. Cambios</h3>
+    <p>
+      Podemos modificar la herramienta o estos términos en cualquier momento. La versión vigente es la publicada en esta
+      página con su fecha de actualización.
+    </p>
+
+    @if (jurisdiction) {
+      <h3>10. Ley aplicable</h3>
+      <p>Estos términos se rigen por las leyes de {{ jurisdiction }}, sin perjuicio de los derechos que te otorgue la ley de tu país como consumidor.</p>
+    }
+
+    @if (email) {
+      <h3>Contacto</h3>
+      <p><a [href]="'mailto:' + email">{{ email }}</a></p>
+    }
+  </article>
+</dialog>
+
+<!-- Privacidad -->
+<dialog #privacidad class="legal" aria-labelledby="p-title" (close)="onClose()" (click)="backdrop($event)">
+  <article>
+    <header>
+      <h2 id="p-title">Política de privacidad</h2>
+      <button class="close" aria-label="Cerrar" (click)="privacidad.close()">✕</button>
+    </header>
+    <p class="updated">Última actualización: {{ cfg.legal.updated }}</p>
+
+    <h3>Resumen</h3>
+    <p>
+      <strong>Tus archivos nunca salen de tu dispositivo.</strong> Todo el procesamiento (recorte, conversión y
+      codificación) ocurre en tu navegador. No tenemos cuentas de usuario ni base de datos.
+    </p>
+
+    <h3>Qué datos no recopilamos</h3>
+    <ul>
+      <li>No subimos ni guardamos tus imágenes, videos, audios ni los stickers generados.</li>
+      <li>No usamos cookies, analítica, publicidad ni rastreadores.</li>
+      <li>No guardamos datos en el almacenamiento local de tu navegador.</li>
+    </ul>
+
+    <h3>Servicios de terceros</h3>
+    <p>Solo cuando tú los usas, tu navegador se conecta directamente con:</p>
+    <ul>
+      <li>
+        <strong>GIPHY</strong> (pestaña "Buscar en GIPHY"): recibe el texto que buscas, tu dirección IP y datos técnicos del
+        navegador. <a href="https://giphy.com/privacy" target="_blank" rel="noopener">Política de privacidad de GIPHY</a>.
+      </li>
+      <li>
+        <strong>Apple / iTunes</strong> (pestaña "Buscar canción"): recibe el texto que buscas, tu dirección IP y datos técnicos.
+        <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Política de privacidad de Apple</a>.
+      </li>
+      <li>
+        <strong>WhatsApp u otra app</strong>: al pulsar "Compartir", el sistema operativo entrega los archivos a la app que
+        elijas, bajo la política de esa app.
+      </li>
+    </ul>
+    <p>
+      El proveedor de alojamiento del sitio puede registrar datos técnicos de acceso (IP, fecha, navegador) por motivos
+      de seguridad y funcionamiento, como cualquier sitio web.
+    </p>
+
+    <h3>Tus derechos</h3>
+    <p>
+      Como no guardamos datos personales tuyos, no hay datos que consultar, corregir o borrar en nuestros sistemas. Para
+      datos tratados por GIPHY o Apple, ejerce tus derechos ante ellos.
+    </p>
+
+    <h3>Menores de edad</h3>
+    <p>La herramienta no está dirigida a menores de 13 años (o la edad mínima que fije la ley de tu país).</p>
+
+    @if (email) {
+      <h3>Contacto</h3>
+      <p><a [href]="'mailto:' + email">{{ email }}</a></p>
+    }
+  </article>
+</dialog>
+
+<!-- Derechos de autor -->
+<dialog #derechos class="legal" aria-labelledby="d-title" (close)="onClose()" (click)="backdrop($event)">
+  <article>
+    <header>
+      <h2 id="d-title">Derechos de autor y uso responsable</h2>
+      <button class="close" aria-label="Cerrar" (click)="derechos.close()">✕</button>
+    </header>
+    <p class="updated">Última actualización: {{ cfg.legal.updated }}</p>
+
+    <h3>Un fragmento corto no es automáticamente legal</h3>
+    <p>
+      No existe una regla de "X segundos permitidos". Usar solo unos segundos de una canción, película o video
+      <strong>no elimina</strong> los derechos de su autor. Plataformas como Instagram o TikTok pagan licencias a las
+      disqueras para ofrecer música; esta herramienta no tiene esas licencias.
+    </p>
+
+    <h3>Cuándo suele estar bien</h3>
+    <ul>
+      <li>Contenido que tú creaste: tus fotos, videos, voz o música.</li>
+      <li>Contenido con permiso de su titular o con licencias libres (por ejemplo, Creative Commons, respetando sus condiciones).</li>
+      <li>Usos permitidos por la ley de tu país (cita, parodia, uso privado, etc.). Las reglas cambian según el país.</li>
+    </ul>
+
+    <h3>Música y GIFs de terceros</h3>
+    <ul>
+      <li>
+        Las canciones vienen de las vistas previas públicas de Apple Music. Úsalas, si acaso, en fragmentos breves y en
+        conversaciones privadas, nunca con fines comerciales ni para redistribuirlas masivamente.
+      </li>
+      <li>Los GIFs de GIPHY pertenecen a sus creadores. GIPHY permite compartirlos, pero no transfiere sus derechos.</li>
+      <li>No uses la herramienta para crear packs de stickers comerciales con material ajeno.</li>
+    </ul>
+
+    <h3>Reclamos de titulares de derechos</h3>
+    <p>
+      Esta herramienta no aloja contenido de usuarios: los stickers se crean y quedan en el dispositivo de cada persona.
+      Si un sticker creado con ella infringe tus derechos, el reclamo corresponde a quien lo difundió y a la plataforma
+      donde se compartió (por ejemplo,
+      <a href="https://www.whatsapp.com/legal/ip-policy" target="_blank" rel="noopener">política de propiedad intelectual de WhatsApp</a>).
+      @if (email) {
+        Para cualquier asunto relacionado con este sitio escribe a <a [href]="'mailto:' + email">{{ email }}</a>.
+      }
+    </p>
+
+    <h3>Atribuciones</h3>
+    <ul>
+      <li>Búsqueda de GIFs: Powered by GIPHY.</li>
+      <li>Búsqueda de canciones: iTunes Search API, vistas previas proporcionadas por Apple Music.</li>
+      <li>Construida con Angular (licencia MIT).</li>
+      <li>
+        Videos creados con <a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny</a> (licencia MPL-2.0).
+        En navegadores sin codificador AAC propio se usa el codificador AAC de
+        <a href="https://ffmpeg.org" target="_blank" rel="noopener">FFmpeg</a> compilado a WebAssembly (licencia LGPL-2.1).
+      </li>
+    </ul>
+  </article>
+</dialog>
